@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WINZONE - Elite Trading Arena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+
+<!-- APP DOWNLOAD BUTTON -->
+<div id="pwa-install" class="fixed top-0 w-full bg-yellow-400 text-black text-center font-black p-2 z-50 cursor-pointer text-xs">
+    📲 INSTALL WINZONE WEB-APP
+</div>
+
+<!-- LOBBY -->
+<div id="app" class="pt-16 p-4">
+    <div class="bg-white text-black p-6 rounded-3xl shadow-2xl">
+        <p class="text-[10px] font-bold text-gray-500 uppercase">Current Balance</p>
+        <h1 class="text-4xl font-black">₹<span id="balance">10.00</span></h1>
+        <div class="flex gap-2 mt-4">
+            <button onclick="toggleModal('recharge')" class="flex-1 bg-yellow-500 font-bold py-2 rounded-xl">RECHARGE</button>
+            <button onclick="toggleModal('withdraw')" class="flex-1 bg-slate-800 text-white font-bold py-2 rounded-xl">WITHDRAW</button>
+        </div>
+    </div>
+
+    <!-- 4 GAMES -->
+    <div class="grid grid-cols-2 gap-4 mt-6">
+        <div onclick="loadGame('DT')" class="bg-slate-900 p-4 rounded-2xl border border-yellow-500 text-center"><i class="fa fa-dragon text-2xl mb-2"></i><p class="text-xs font-bold">DRAGON TIGER</p></div>
+        <div onclick="loadGame('PLANE')" class="bg-slate-900 p-4 rounded-2xl border border-cyan-500 text-center"><i class="fa fa-plane text-2xl mb-2"></i><p class="text-xs font-bold">AEROPLANE</p></div>
+        <div onclick="loadGame('COLOR')" class="bg-slate-900 p-4 rounded-2xl border border-emerald-500 text-center"><i class="fa fa-palette text-2xl mb-2"></i><p class="text-xs font-bold">COLOR TRADE</p></div>
+        <div onclick="loadGame('TRADE')" class="bg-slate-900 p-4 rounded-2xl border border-purple-500 text-center"><i class="fa fa-chart-line text-2xl mb-2"></i><p class="text-xs font-bold">TRADING</p></div>
+    </div>
+</div>
+
+<!-- ADMIN PANEL BUTTON -->
+<button onclick="adminLogin()" class="fixed bottom-4 left-4 bg-blue-600 w-12 h-12 rounded-full font-black text-[9px] shadow-lg">ADMIN</button>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+        databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+        projectId: "business-mart-ce95b",
+        storageBucket: "business-mart-ce95b.firebasestorage.app",
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 60% প্রফিট মার্জিন লজিক
+    function bet(amount, game) {
+        db.ref('users/' + localStorage.getItem('phone') + '/balance').transaction(b => {
+            // AI লজিক: ৬০% ক্ষেত্রে কোম্পানি জিতবে, ৪০% ক্ষেত্রে ইউজার
+            let win = Math.random() < 0.4; 
+            if(win) return b + (amount * 1.5);
+            return b - amount;
+        });
+    }
+
+    // অ্যাডমিন লগইন ও কন্ট্রোল
+    function adminLogin() {
+        let p = prompt("Enter Admin Password:");
+        if(p == "78764825500") {
+            alert("Welcome Admin! Control Panel Active.");
+            // এখানে ড্যাশবোর্ড লোড হবে
+        }
+    }
+
+    // পিডব্লিউএ ইন্সটল
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        document.getElementById('pwa-install').onclick = () => e.prompt();
+    });
+</script>
+</body>
+</html>
